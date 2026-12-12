@@ -7,7 +7,7 @@ About 300 spoken words, which is roughly 2:00 at 150 words per minute, all shown
 | Beat | Time | What it does |
 | --- | --- | --- |
 | Problem | 0:00 to 0:35 | Record business starts, high early failure, and what a founder has to figure out: structure, location, EIN, needs that differ by business type |
-| Goal and Tavily | 0:35 to 0:50 | A cited plan for your specific business, built from live sources |
+| Goal and Tavily | 0:35 to 0:50 | Three paths: describe your business, get a cited plan you can interact with, built from live sources |
 | Walkthrough | 0:50 to 1:45 | Food truck in Astoria: live sources, checklist, "walk me through it", citations, map, copilot |
 | Local impact | 1:45 to 2:00 | Who it helps and why it matters for neighborhoods |
 
@@ -25,13 +25,13 @@ Getting off the ground is a maze. **LLC or sole proprietor?** **Where** can you 
 
 ### 2. The goal and how Tavily solves it (0:35 to 0:50)
 
-"Launchpad gives every new owner a clear, cited plan for *their* business. **Tavily** searches and extracts live sources, like NYC agency sites, NYC Rules and local news, and **Claude** turns them into a plan where every step links to its source."
+"Launchpad has **three paths**: getting started, finding customers and local regulations. Pick one, describe your business, and get a cited plan you can **interact with**. **Tavily** searches and extracts live sources, like NYC agency sites, NYC Rules and local news, and **Claude** turns them into a plan where every step links to its source."
 
 ### 3. How it works: a food truck in Astoria (0:50 to 1:45)
 
 *On screen: `localhost:8000/?demo=1`, the three-path homepage.*
 
-"Three paths: getting started, finding customers, local regulations. Let's start a food truck in Astoria."
+"I'll pick getting started and describe my business: a food truck in Astoria."
 
 *Click "getting started". Type "food truck in Astoria, Queens" and submit. Point at the sources panel as it fills.*
 
