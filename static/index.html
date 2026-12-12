@@ -234,6 +234,12 @@
     .copilot { top:auto; width:100vw; height:78vh; transform:translateY(100%); border-radius:16px 16px 0 0; box-shadow:0 -12px 40px rgba(2,6,23,.25); }
     .copilot.open { transform:translateY(0); }
   }
+  /* Centered, balanced layout now that the copilot is a slide-out */
+  .main { max-width:1120px; margin:0 auto; }
+  .hero .in, .hero { }
+  .hero .in { max-width:1048px; margin:0 auto; }
+  .pick { flex-wrap:wrap !important; overflow:visible !important; }
+  .pick label { width:90px; }
   footer { color:var(--muted); font-size:12px; margin-top:28px; }
 
   /* ===== Copilot sidebar ===== */
@@ -402,7 +408,7 @@ const render = (md) => iconize(marked.parse(md.replace(/\[(\d+)\](?!\()/g, (m, n
 
 function updateStats() {
   const gov = srcs.filter(s => isGov(s.url)).length;
-  $("stats").innerHTML = `<span class="stat b">${srcs.length} live sources (Tavily)</span><span class="stat g">${gov} official .gov</span><span class="stat">AI-written, source-cited</span><span class="stat">Ask the Copilot →</span>`;
+  $("stats").innerHTML = `<span class="stat b">${srcs.length} live sources (Tavily)</span><span class="stat g">${gov} official .gov</span><span class="stat">AI-written, source-cited</span><span class="stat ask" style="cursor:pointer">Ask the Copilot →</span>`;
   if (idea) $("ctx").innerHTML = `Context: <b>${esc(idea)}</b> · ${srcs.length} sources`;
 }
 
@@ -525,9 +531,6 @@ $("lf").onsubmit = (e) => {
   DATA = null; const d = store();
   if (guest.plans.length) { d.plans = guest.plans.concat(d.plans); persist(); localStorage.removeItem("lp-data:guest"); }  // keep guest work
   $("mLogin").classList.remove("on"); refreshAcct();
-$("fab").onclick = () => { $("copilot").classList.add("open"); $("fab").classList.add("hide"); setTimeout(() => $("q").focus(), 260); };
-$("cpclose").onclick = () => { $("copilot").classList.remove("open"); $("fab").classList.remove("hide"); };
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("copilot").classList.contains("open")) $("cpclose").click(); });
   addMsg("bot", `Welcome, <b>${esc(user().name)}</b>! Your plans, checklist and chats are now saved under your name.`);
 };
 function showPlans() {
@@ -548,6 +551,11 @@ function openPlan(p) {
   for (const t of history) { const b = addMsg(t.role === "user" ? "user" : "bot", t.role === "user" ? esc(t.content) : render(t.content)); }
 }
 refreshAcct();
+function openCopilot() { $("copilot").classList.add("open"); $("fab").classList.add("hide"); setTimeout(() => $("q").focus(), 260); }
+$("fab").onclick = openCopilot;
+$("stats").addEventListener("click", (e) => { if (e.target.closest(".stat.ask")) openCopilot(); });
+$("cpclose").onclick = () => { $("copilot").classList.remove("open"); $("fab").classList.remove("hide"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("copilot").classList.contains("open")) $("cpclose").click(); });
 
 /* ===== Map + space search (merged from patelr31/map-view) ===== */
 const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "";
