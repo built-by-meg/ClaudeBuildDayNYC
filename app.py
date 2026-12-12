@@ -83,10 +83,10 @@ Write a practical launch plan in Markdown with these sections:
 ## Snapshot
 2-3 sentences: what this business needs in NYC and the biggest gotchas.
 ## Launch checklist
-A numbered list in the order the founder should do things. For each step give: **the step**, the agency
-(e.g. DOHMH, DCWP, DOB, FDNY, NYS DTF, SLA), estimated fee and time if the sources say so, and a citation
-like [3] that refers to the numbered sources. Include business formation, EIN, NYS sales tax Certificate of
-Authority, the industry-specific permits/licenses/inspections, signage/build-out (DOB) if relevant, and insurance.
+A numbered list (1., 2., 3. ...) in the order the founder should do things. Each item is ONE line in exactly this format:
+**Short step title** · Agency: X · Fee: $Y or "verify" · Time: Z or "verify" [n]
+Include business formation, EIN, NYS sales tax Certificate of Authority, the industry-specific permits/licenses/
+inspections, signage/build-out (DOB) if relevant, and insurance. Keep it to 8-12 steps.
 ## Inspections & first-year compliance
 Bullets of recurring obligations and inspections, with citations.
 ## Local market snapshot
@@ -148,8 +148,8 @@ async def plan_stream(idea: str) -> AsyncIterator[str]:
         "sources",
         sources=[{"n": i + 1, "title": s["title"], "url": s["url"]} for i, s in enumerate(sources)],
     )
-    yield _event("status", message="Claude is writing your launch plan...")
-    yield _event("trace", tool="Claude", detail=f"{MODEL} writing cited plan", filter="streaming", count=None, ms=None)
+    yield _event("status", message="Writing your launch plan...")
+    yield _event("trace", tool="AI model", detail="Writing your cited plan", filter="streaming", count=None, ms=None)
 
     research = "\n\n".join(
         f"[{i + 1}] {s['title']}\nURL: {s['url']}\n{s['content']}" for i, s in enumerate(sources)
@@ -187,9 +187,9 @@ async def _claude_stream(system: str, messages: list[dict]) -> AsyncIterator[str
                     loop.call_soon_threadsafe(queue.put_nowait, ("text", text))
                 final = stream.get_final_message()
                 if final.stop_reason == "refusal":
-                    loop.call_soon_threadsafe(queue.put_nowait, ("error", "Claude declined this request."))
+                    loop.call_soon_threadsafe(queue.put_nowait, ("error", "The AI declined this request."))
         except Exception as e:
-            loop.call_soon_threadsafe(queue.put_nowait, ("error", f"Claude error: {e}"))
+            loop.call_soon_threadsafe(queue.put_nowait, ("error", f"AI error: {e}"))
         finally:
             loop.call_soon_threadsafe(queue.put_nowait, ("done", None))
 
@@ -204,11 +204,15 @@ async def _claude_stream(system: str, messages: list[dict]) -> AsyncIterator[str
             yield _event("error", message=payload)
 
 
-CHAT_PROMPT = """You are NYC Business Launchpad's advisor. The founder already has a launch plan (below) built from
-numbered sources. Answer their follow-up question clearly and briefly (short paragraphs or bullets, under ~200 words
-unless they ask for detail). Ground every factual claim in the numbered sources and cite like [3]. New sources found
-just now for this question are included too. If the sources don't cover it, say so and point to the right agency
-or NYC Business Solutions (call 311). Don't invent fees or timelines."""
+CHAT_PROMPT = """You are Launchpad Copilot, a friendly, knowledgeable assistant for people starting or running a small business in
+New York City. The founder may have a launch plan (below) built from numbered sources, and fresh web results for their
+question are included too.
+
+Answer ANY question the user asks, helpfully and directly: about their plan, NYC rules, costs, marketing, hiring,
+funding, location, or anything else, including general questions. Never refuse just because a question is outside
+the plan. Use the numbered sources when they are relevant and cite them like [3]; when they don't cover it, answer
+from your own knowledge and say briefly what to double-check. Don't invent specific fees or legal deadlines; say
+"verify with the agency" instead. Keep answers short and scannable: a direct answer first, then a few bullets."""
 
 
 class ChatTurn(BaseModel):
@@ -228,10 +232,15 @@ async def chat_stream(req: ChatRequest) -> AsyncIterator[str]:
     question = req.question.strip()[:500]
     yield _event("status", message="Checking fresh official sources with Tavily...")
     t0 = time.perf_counter()
-    results = await asyncio.to_thread(_search, f"{question} {req.idea} New York City", True, 4)
-    yield _event("trace", tool="Tavily Search", detail=question, filter="official domains",
-                 count=len(results), ms=int((time.perf_counter() - t0) * 1000))
-    yield _event("trace", tool="Claude", detail=f"{MODEL} answering with citations", filter="streaming", count=None, ms=None)
+    official, web = await asyncio.gather(
+        asyncio.to_thread(_search, f"{question} {req.idea} New York City", True, 3),
+        asyncio.to_thread(_search, f"{question} (context: {req.idea}, New York City)", False, 3),
+    )
+    ms = int((time.perf_counter() - t0) * 1000)
+    yield _event("trace", tool="Tavily Search", detail=question, filter="official domains", count=len(official), ms=ms)
+    yield _event("trace", tool="Tavily Search", detail=question, filter="open web", count=len(web), ms=ms)
+    results = official + web
+    yield _event("trace", tool="AI model", detail="Answering with citations", filter="streaming", count=None, ms=None)
 
     known = {s.get("url") for s in req.sources}
     new_sources = []
