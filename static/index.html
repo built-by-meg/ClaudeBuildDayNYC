@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NYC Business Launchpad</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+  :root { --ink:#111; --muted:#666; --accent:#f5a623; --bg:#fafaf7; --card:#fff; --line:#e6e3da; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#111; color:#fff; padding:28px 24px; }
+  header h1 { margin:0; font-size:28px; }
+  header h1 span { color:var(--accent); }
+  header p { margin:6px 0 0; color:#bbb; }
+  main { max-width:1100px; margin:0 auto; padding:24px; display:grid; grid-template-columns: 1fr 300px; gap:24px; }
+  form { grid-column:1 / -1; display:flex; gap:10px; }
+  input { flex:1; padding:14px 16px; font-size:17px; border:2px solid var(--line); border-radius:10px; }
+  button { padding:14px 22px; font-size:17px; font-weight:600; background:var(--accent); border:0; border-radius:10px; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .examples { grid-column:1 / -1; margin-top:-12px; font-size:14px; color:var(--muted); }
+  .examples a { color:#0a58ca; cursor:pointer; margin-right:12px; }
+  #status { grid-column:1 / -1; color:var(--muted); font-style:italic; min-height:20px; }
+  #plan, aside { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 24px; }
+  #plan:empty, aside:empty { display:none; }
+  #plan h2 { border-bottom:2px solid var(--accent); padding-bottom:4px; margin-top:28px; }
+  #plan table { border-collapse:collapse; width:100%; }
+  #plan td, #plan th { border:1px solid var(--line); padding:6px 8px; text-align:left; }
+  aside h3 { margin-top:0; }
+  aside ol { padding-left:20px; font-size:13px; }
+  aside li { margin-bottom:8px; word-break:break-word; }
+  aside a { color:#0a58ca; }
+  @media (max-width: 800px) { main { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>NYC Business <span>Launchpad</span></h1>
+  <p>Tell us what you want to open and where. Get a cited, step-by-step launch plan from live official NYC sources.</p>
+</header>
+<main>
+  <form id="f">
+    <input id="idea" placeholder="e.g. open a bakery in Astoria, Queens" autofocus />
+    <button id="go">Build my plan</button>
+  </form>
+  <div class="examples">Try:
+    <a>open a bakery in Astoria, Queens</a>
+    <a>start a food truck in Bushwick</a>
+    <a>open a nail salon in Washington Heights</a>
+  </div>
+  <div id="status"></div>
+  <div id="plan"></div>
+  <aside id="sources"></aside>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+document.querySelectorAll(".examples a").forEach(a => a.onclick = () => { $("idea").value = a.textContent; $("f").requestSubmit(); });
+
+$("f").onsubmit = async (e) => {
+  e.preventDefault();
+  const idea = $("idea").value.trim();
+  if (!idea) return;
+  $("go").disabled = true; $("plan").innerHTML = ""; $("sources").innerHTML = "";
+  let md = ""; let srcs = [];
+  try {
+    const res = await fetch("/api/plan", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ idea }) });
+    const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 1);
+        if (!line.trim()) continue;
+        const ev = JSON.parse(line);
+        if (ev.type === "status") $("status").textContent = ev.message;
+        if (ev.type === "sources") { srcs = ev.sources;
+          $("sources").innerHTML = "<h3>Live sources (Tavily)</h3><ol>" +
+            ev.sources.map(s => `<li><a href="${s.url}" target="_blank">${s.title.replace(/</g,"&lt;")}</a></li>`).join("") + "</ol>";
+        }
+        if (ev.type === "text") { md += ev.delta; $("plan").innerHTML = marked.parse(md.replace(/\[(\d+)\](?!\()/g, (m, n) => srcs[n-1] ? `<sup><a href="${srcs[n-1].url}" target="_blank">[${n}]</a></sup>` : m)); }
+        if (ev.type === "error") $("status").textContent = ev.message;
+        if (ev.type === "done") $("status").textContent = "Done. Verify fees and timelines with each agency before filing.";
+      }
+    }
+  } catch (err) { $("status").textContent = "Error: " + err; }
+  $("go").disabled = false;
+};
+</script>
+</body>
+</html>
