@@ -240,6 +240,9 @@
   .hero .in { max-width:1048px; margin:0 auto; }
   .pick { flex-wrap:wrap !important; overflow:visible !important; }
   .pick label { width:90px; }
+  /* Push layout: when the copilot opens on desktop, the page shifts left and fits beside it */
+  .work { transition: margin-right .25s ease; }
+  @media (min-width: 1001px) { body.cp-open .work { margin-right: min(var(--chat-w), 100vw); } }
   footer { color:var(--muted); font-size:12px; margin-top:28px; }
 
   /* ===== Copilot sidebar ===== */
@@ -551,10 +554,11 @@ function openPlan(p) {
   for (const t of history) { const b = addMsg(t.role === "user" ? "user" : "bot", t.role === "user" ? esc(t.content) : render(t.content)); }
 }
 refreshAcct();
-function openCopilot() { $("copilot").classList.add("open"); $("fab").classList.add("hide"); setTimeout(() => $("q").focus(), 260); }
+function relayout() { setTimeout(() => { if (typeof map !== "undefined" && map) map.invalidateSize(); }, 300); }
+function openCopilot() { document.body.classList.add("cp-open"); relayout(); $("copilot").classList.add("open"); $("fab").classList.add("hide"); setTimeout(() => $("q").focus(), 260); }
 $("fab").onclick = openCopilot;
 $("stats").addEventListener("click", (e) => { if (e.target.closest(".stat.ask")) openCopilot(); });
-$("cpclose").onclick = () => { $("copilot").classList.remove("open"); $("fab").classList.remove("hide"); };
+$("cpclose").onclick = () => { document.body.classList.remove("cp-open"); relayout(); $("copilot").classList.remove("open"); $("fab").classList.remove("hide"); };
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("copilot").classList.contains("open")) $("cpclose").click(); });
 
 /* ===== Map + space search (merged from patelr31/map-view) ===== */
