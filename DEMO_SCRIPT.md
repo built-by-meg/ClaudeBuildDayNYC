@@ -2,16 +2,16 @@
 
 _Claude Build Day NYC · Dec 12, 2026_
 
-About 300 spoken words, which is roughly 2:00 at 150 words per minute, all shown live. Stage directions are in italics. Everything else is spoken.
+About 270 spoken words, which leaves time for clicks inside 2:00. Everything is shown live, and the labels match the team's latest UI (upstream main, "Collapsible copilot"). Stage directions are in italics. Everything else is spoken.
 
 | Beat | Time | What it does |
 | --- | --- | --- |
 | Problem | 0:00 to 0:35 | Record business starts, high early failure, and what a founder has to figure out: structure, location, EIN, needs that differ by business type |
-| Goal and Tavily | 0:35 to 0:50 | Three paths: describe your business, get a cited plan you can interact with, built from live sources |
-| Walkthrough | 0:50 to 1:45 | Food truck in Astoria: live sources, checklist, "walk me through it", citations, map, copilot |
+| Goal and Tavily | 0:35 to 0:50 | The three "How it works" steps: describe your business, get a cited launch plan, ask the Copilot |
+| Walkthrough | 0:50 to 1:45 | Food truck in Astoria: Live pipeline, Launch checklist, "Walk me through it", citations and progress, map, Copilot |
 | Local impact | 1:45 to 2:00 | Who it helps and why it matters for neighborhoods |
 
-**Setup:** open `localhost:8000/?demo=1` before you start, zoom the browser to about 110%, and run the food truck query once, including "walk me through it" on the commissary step, the map and one copilot question, so you know the timing. If your demo data uses a different business, swap it in; the food truck versus boutique contrast still works as a spoken line.
+**Setup:** open the app at `localhost:8000` (add `?demo=1` if you're using demo mode) before you start, zoom the browser to about 110%, and run the food truck query once, including "Walk me through it", the map and one Copilot question, so you know the timing. Note which step the plan actually labels as the commissary step. If your demo data uses a different business, swap it in; the food truck versus boutique contrast still works as a spoken line.
 
 ## The script
 
@@ -25,41 +25,43 @@ Getting off the ground is a maze. **LLC or sole proprietor?** **Where** can you 
 
 ### 2. The goal and how Tavily solves it (0:35 to 0:50)
 
-"Launchpad has **three paths**: getting started, finding customers and local regulations. Pick one, describe your business, and get a cited plan you can **interact with**. **Tavily** searches and extracts live sources, like NYC agency sites, NYC Rules and local news, and **Claude** turns them into a plan where every step links to its source."
+*On screen: the homepage, scrolled to the "How it works" cards.*
+
+"NYC Business Launchpad takes you from idea to open doors in three steps: **describe your business**, **get a cited launch plan**, and **ask the Copilot**. **Tavily** reads live nyc.gov and ny.gov pages, and **Claude** turns them into ordered steps, each linked to its source."
 
 ### 3. How it works: a food truck in Astoria (0:50 to 1:45)
 
-*On screen: `localhost:8000/?demo=1`, the three-path homepage.*
+*Tap the "food truck" chip and the "Queens" chip, add "Astoria" to the box, and click "Build my plan →".*
 
-"I'll pick getting started and describe my business: a food truck in Astoria."
+"I describe my business: a food truck in Astoria, Queens."
 
-*Click "getting started". Type "food truck in Astoria, Queens" and submit. Point at the sources panel as it fills.*
+*The progress steps run: "Searching official sources", "Reading agency pages", "Writing your plan". Point at the "Live pipeline" card.*
 
-"While it runs, you can see the **live sources** Tavily is pulling: NYC Health, NYC Business, State tax."
+"The live pipeline shows every Tavily search and page read as it happens."
 
-*The checklist loads.*
+*The plan loads. Point at the stat chips, then the "Launch checklist".*
 
-"Back comes a **step-by-step checklist**: business structure, EIN, sales tax, then the vending license, permit and commissary, each with the agency and fee."
+"Back comes my launch checklist, in order: business structure, EIN, sales tax, then the vending license, permit and commissary, with agencies, fees and a timeline."
 
-*Click "Walk me through it" on the commissary step.*
+*Click "Walk me through it" on the commissary step (or any step the plan shows).*
 
-"Not sure what a commissary is? I click **walk me through it**, and it goes deeper: what it is, and why my truck has to be cleaned and stored there every day."
+"Not sure about a step? **Walk me through it** covers what to do before I start, how to do it, mistakes to avoid, and text that's ready to paste."
 
-*Click the citation on that step so the official page opens.*
+*Click a superscript citation so the official page opens. Come back and tick one checkbox; "Your progress" updates.*
 
-"Every step cites a **credible source**, one click from the official NYC page."
+"Every step cites a **live, official source**, and I can check steps off as I go."
 
-*Open the map view.*
+*Scroll to the "Local market & customer map" and click a spot to open "Find space to rent near here".*
 
-"The **map** shows where I could set up, and the competitors nearby."
+"The **map** shows competitors in red, where my customers are in green, and space to rent nearby."
 
-*Open the copilot and type: "What changes if I also want to sell in Manhattan?"*
+*Click "Ask Copilot" and tap "What should I do first this week?"*
 
-"And the **copilot** lets me keep iterating as my business grows."
+"And when questions come up, the **Copilot** answers with fresh sources."
 
 ### 4. Local impact (1:45 to 2:00)
 
-*On screen: back to the checklist, or a closing slide.*
+*On screen: back to "Your progress" and the checklist, or a closing slide.*
 
 "For the tens of thousands of New Yorkers starting out each year, especially first-time and immigrant owners, that's the difference between guessing and getting open. Launchpad helps more neighborhood businesses make it past year one."
 
@@ -82,7 +84,7 @@ Getting off the ground is a maze. **LLC or sole proprietor?** **Where** can you 
 
 - Pause for a beat after "more than half are gone within five," then land the food truck versus boutique contrast slowly. Those two lines set up everything else.
 - Say "Tavily" clearly in beat 3 and again in beat 4; it is a Tavily-sponsored day.
-- While results load, keep talking. If they take more than a few seconds, use: "While that runs, Tavily is reading official NYC and State pages for this exact business type, so a food truck and a boutique get different answers."
+- While results load, keep talking. If they take more than a few seconds, point at the Live pipeline and use: "Tavily is reading official NYC and State pages for this exact business type, so a food truck and a boutique get different answers."
 - If the demo stalls, use: "Here's one I ran earlier," and switch to a screenshot or a second tab with results already loaded.
-- If you run long, cut the live sources line ("While it runs...") and just point at the panel.
+- If you run long, cut the live pipeline line and just point at the card.
 - Read it aloud once with a timer. At 150 words per minute it lands right at 2:00; most people speed up on stage, which gives you a little slack.
