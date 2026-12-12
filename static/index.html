@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NYC Business Launchpad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E🚀%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -59,8 +60,9 @@
   .btn { padding:0 22px; font-size:15px; font-weight:700; background:var(--taxi); color:#111; border:0; border-radius:12px; cursor:pointer; font-family:inherit; transition:.15s; white-space:nowrap; }
   .btn:hover { background:var(--taxi-d); }
   .btn:disabled { opacity:.55; cursor:wait; }
-  .pick { display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin-top:12px; }
-  .pick label { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; width:78px; }
+  .pick { display:flex; gap:7px; flex-wrap:nowrap; overflow-x:auto; align-items:center; margin-top:12px; padding-bottom:4px; scrollbar-width:thin; }
+  .pick .tag { flex:none; white-space:nowrap; }
+  .pick label { flex:none; font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; width:90px; }
   .tag { font-size:13px; padding:6px 11px; border-radius:999px; background:#fff; border:1.5px solid var(--line); cursor:pointer; user-select:none; transition:.12s; }
   .tag:hover { border-color:var(--taxi); background:#fffbeb; }
   .tag.sel { background:var(--ink); color:#fff; border-color:var(--ink); }
@@ -190,6 +192,11 @@
   .listing { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:8px 0; font-size:14px; }
   .listing small { display:block; color:var(--muted); }
   @media (max-width: 1100px) { #mapbody { grid-template-columns:1fr; } }
+  .walkbtn { display:inline-block; margin-top:8px; padding:5px 11px !important; font-size:12px !important; background:#eff6ff !important; color:var(--blue) !important; border:1px solid #bfdbfe !important; }
+  .walk { margin-top:6px; font-size:14px; text-decoration:none; color:var(--ink); }
+  .walk:not(:empty) { padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid var(--line); }
+  .walk h2 { font-size:15px !important; margin:10px 0 4px !important; border:0 !important; padding:0 !important; }
+  #plan ol.check > li.done .txt .walk { text-decoration:none; }
   footer { color:var(--muted); font-size:12px; margin-top:28px; }
 
   /* ===== Copilot sidebar ===== */
@@ -242,10 +249,8 @@
     <header class="hero">
       <div class="acct" id="acct"></div>
       <div class="in">
-        <span class="brand">NYC BUSINESS LAUNCHPAD</span>
-        <h1>Open your NYC business, <span>step by step.</span></h1>
-        <p>One sentence in. A clear, cited checklist of every permit, agency and fee out, from today's official NYC sources.</p>
-        <div class="powered">🔎 Live search of official nyc.gov and ny.gov sources · 🗽 All 5 boroughs · 🆓 Free</div>
+        <h1><span>🚀</span> NYC Business Launchpad</h1>
+        <p>From idea to open doors in NYC with a step-by-step plan built for your business.</p>
       </div>
     </header>
 
@@ -255,13 +260,13 @@
           <input id="idea" placeholder="Describe your business, e.g. open a bakery in Astoria, Queens" autocomplete="off" autofocus />
           <button class="btn" id="go">Build my plan →</button>
         </form>
-        <div class="pick" id="biz"><label>Business</label>
+        <div class="pick" id="biz"><label>🏪 Business</label>
           <span class="tag">🥐 bakery</span><span class="tag">☕ coffee shop</span><span class="tag">🍜 restaurant</span><span class="tag">🚚 food truck</span><span class="tag">💅 nail salon</span><span class="tag">💈 barbershop</span><span class="tag">🛒 bodega</span><span class="tag">🐶 pet grooming</span><span class="tag">🏋️ fitness studio</span><span class="tag">🛍️ retail boutique</span>
         </div>
-        <div class="pick" id="boro"><label>Borough</label>
+        <div class="pick" id="boro"><label>📍 Borough</label>
           <span class="tag">🏙️ Manhattan</span><span class="tag">🌉 Brooklyn</span><span class="tag">✈️ Queens</span><span class="tag">⚾ The Bronx</span><span class="tag">⛴️ Staten Island</span>
         </div>
-        <div class="agencies">Covers: <span>SBS</span><span>DOHMH</span><span>DCWP</span><span>DOB</span><span>FDNY</span><span>NYS Tax</span><span>NYS SLA</span><span>IRS</span></div>
+        <div class="agencies">🏛️ Covers: <span>SBS</span><span>DOHMH</span><span>DCWP</span><span>DOB</span><span>FDNY</span><span>NYS Tax</span><span>NYS SLA</span><span>IRS</span></div>
         <div class="steps" id="steps">
           <div class="step"><span class="ic"></span>Searching official sources</div>
           <div class="step"><span class="ic"></span>Reading agency pages</div>
@@ -272,9 +277,9 @@
       </section>
 
       <section class="how" id="how">
-        <div class="card"><span class="k">1</span><b>Describe your business</b><p>Type a sentence, or tap a business type and a borough. Add details like "with outdoor seating" or "selling beer".</p></div>
-        <div class="card"><span class="k">2</span><b>Get a cited launch plan</b><p>Tavily reads live pages from nyc.gov, ny.gov and other official sites. AI turns them into ordered steps with agencies, fees, inspections and a timeline.</p></div>
-        <div class="card"><span class="k">3</span><b>Ask the Copilot →</b><p>Use the panel on the right: "What do I do first?", "Do I need a sign permit?" Every answer checks fresh sources and links them.</p></div>
+        <div class="card"><span class="k">1</span><b>✍️ Describe your business</b><p>Type a sentence, or tap a business type and a borough. Add details like "with outdoor seating" or "selling beer".</p></div>
+        <div class="card"><span class="k">2</span><b>📋 Get a cited launch plan</b><p>Tavily reads live pages from nyc.gov, ny.gov and other official sites. AI turns them into ordered steps with agencies, fees, inspections and a timeline.</p></div>
+        <div class="card"><span class="k">3</span><b>🤖 Ask the Copilot →</b><p>Use the panel on the right: "What do I do first?", "Do I need a sign permit?" Every answer checks fresh sources and links them.</p></div>
       </section>
 
       <section class="results" id="results">
@@ -308,7 +313,7 @@
   <!-- ================= Copilot sidebar ================= -->
   <aside class="copilot">
     <div class="cp-head">
-      <div class="cp-title"><span class="cp-logo">✦</span> Launchpad Copilot <span class="live idle" id="cplive" style="margin-left:auto">ready</span></div>
+      <div class="cp-title"><span class="cp-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="#111"/><circle cx="15" cy="14" r="1.2" fill="#111"/><path d="M2 13v3M22 13v3"/></svg></span> Launchpad Copilot <span class="live idle" id="cplive" style="margin-left:auto">ready</span></div>
       <div class="cp-sub">Ask me anything: your plan, permits, costs, marketing, hiring, funding. I search the web live with Tavily and cite my sources.</div>
       <div class="ctx" id="ctx">Context: <b>no plan yet</b>. Build one on the left, or just ask.</div>
     </div>
@@ -360,7 +365,7 @@ const render = (md) => iconize(marked.parse(md.replace(/\[(\d+)\](?!\()/g, (m, n
 
 function updateStats() {
   const gov = srcs.filter(s => isGov(s.url)).length;
-  $("stats").innerHTML = `<span class="stat b">🔎 ${srcs.length} live sources (Tavily)</span><span class="stat g">✓ ${gov} official .gov</span><span class="stat">🧠 AI-written, source-cited</span><span class="stat">✦ Ask the Copilot →</span>`;
+  $("stats").innerHTML = `<span class="stat b">🔎 ${srcs.length} live sources (Tavily)</span><span class="stat g">✓ ${gov} official .gov</span><span class="stat">🧠 AI-written, source-cited</span><span class="stat">🤖 Ask the Copilot →</span>`;
   if (idea) $("ctx").innerHTML = `Context: <b>${esc(idea)}</b> · ${srcs.length} sources`;
 }
 
@@ -399,7 +404,7 @@ function addTrace(ev) {
 
 async function streamNdjson(url, body, on) {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  if (!res.ok) throw new Error(`Server returned ${res.status}`);
+  if (!res.ok) { let m = `Server returned ${res.status}`; try { m = (await res.json()).error || m; } catch {} throw new Error(m); }
   const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
   while (true) {
     const { value, done } = await reader.read(); if (done) break;
@@ -438,7 +443,13 @@ function makeChecklist() {
     li.innerHTML = `<input type="checkbox"><span class="num">${i + 1}</span><span class="txt">${li.innerHTML}</span>`;
     const cb = li.querySelector("input");
     cb.checked = saved.includes(i); li.classList.toggle("done", cb.checked);
-    li.onclick = (e) => { if (e.target.tagName === "A") return; if (e.target !== cb) cb.checked = !cb.checked; li.classList.toggle("done", cb.checked); save(); };
+    const wb = document.createElement("button"); wb.className = "btn walkbtn"; wb.textContent = "🧭 Walk me through it";
+    const wo = document.createElement("div"); wo.className = "walk";
+    const title = li.querySelector(".txt").textContent.replace(/\s*\d+\s*$/, "").trim();
+    const link = [...li.querySelectorAll("a")].map(a => a.href).find(h => /\.gov/.test(h)) || "";
+    wb.onclick = (e) => { e.stopPropagation(); streamInto("/api/step-help", { idea, title: title.slice(0, 200), agency: (title.match(/Agency:\s*([^·]+)/) || [,""])[1].trim(), action: "", apply_url: link, prepare: [] }, wo, wb); };
+    li.querySelector(".txt").appendChild(wb); li.querySelector(".txt").appendChild(wo);
+    li.onclick = (e) => { if (e.target.tagName === "A" || e.target.closest(".walk") || e.target.closest(".walkbtn")) return; if (e.target !== cb) cb.checked = !cb.checked; li.classList.toggle("done", cb.checked); save(); };
   });
   function save() {
     const done = items.map((li, i) => li.querySelector("input").checked ? i : -1).filter(i => i >= 0);
@@ -516,7 +527,7 @@ async function findSpace() {
   $("findspace").disabled = true; $("listings").innerHTML = ""; $("spacesummary").innerHTML = "";
   try {
     const res = await fetch("/api/space", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idea: $("idea").value.trim(), name: currentPlace.name, address: currentPlace.address || "", neighborhood: mapArea }) });
+      body: JSON.stringify({ idea: $("idea").value.trim(), name: currentPlace.name, address: currentPlace.address || "", neighborhood: mapArea, lat: currentPlace.lat ?? null, lon: currentPlace.lon ?? null }) });
     const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "", srcs = [];
     while (true) {
       const { value, done } = await reader.read(); if (done) break;
@@ -535,7 +546,13 @@ async function findSpace() {
           const d = document.createElement("div"); d.className = "listing";
           const t = safeUrl(ev.url) ? `<a href="${esc(safeUrl(ev.url))}" target="_blank" rel="noopener">${esc(ev.title)}</a>` : esc(ev.title);
           d.innerHTML = `<b>${t}</b><small>${[ev.address, ev.price, ev.size].filter(Boolean).map(esc).join(" · ")}</small>${esc(ev.note)}`;
+          const ob = document.createElement("button"); ob.className = "btn"; ob.style.cssText = "padding:6px 12px;font-size:13px;margin-top:6px";
+          ob.textContent = "✉️ Draft outreach"; const out = document.createElement("div");
+          ob.onclick = () => streamInto("/api/outreach", { idea: $("idea").value.trim(), title: ev.title, address: ev.address || "", price: ev.price || "", size: ev.size || "", url: safeUrl(ev.url) }, out, ob);
+          d.appendChild(ob); d.appendChild(out);
           $("listings").appendChild(d);
+          if (ev.lat != null && map && layer) L.circleMarker([ev.lat, ev.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: .95 })
+            .addTo(layer).bindPopup(`<b>🏬 ${esc(ev.title)}</b><br>${esc([ev.price, ev.size].filter(Boolean).join(" · "))}`);
         }
         if (ev.type === "done") $("spacestatus").textContent = ev.listings ? `${ev.listings} listings found. Always confirm price and availability with the listing.` : "No specific listings found. Check the sources linked above.";
       }
@@ -569,7 +586,7 @@ async function runMap(idea) {
           map.setView([ev.lat, ev.lon], 14); map.invalidateSize();
           mapArea = ev.label;
           L.circleMarker([ev.lat, ev.lon], { radius: 9, color: "#111", weight: 2, fillColor: "#fbbf24", fillOpacity: 1 }).addTo(layer)
-            .bindPopup("<b>" + esc(ev.label) + "</b>").on("click", () => openLocation({ name: ev.label, address: "" }));
+            .bindPopup("<b>" + esc(ev.label) + "</b>").on("click", () => openLocation({ name: ev.label, address: "", lat: ev.lat, lon: ev.lon }));
         }
         if (ev.type === "summary") {
           srcs = ev.sources;
@@ -579,11 +596,11 @@ async function runMap(idea) {
           const link = safeUrl(ev.url) ? `<br><a href="${esc(safeUrl(ev.url))}" target="_blank" rel="noopener">source</a>` : "";
           const m = L.circleMarker([ev.lat, ev.lon], { radius: 8, color: "#fff", weight: 2, fillColor: COLORS[ev.category], fillOpacity: .95 })
             .addTo(layer).bindPopup(`<b>${esc(ev.name)}</b><br>${esc(ev.address)}<br>${esc(ev.why)}${link}`);
-          m.on("click", () => openLocation({ name: ev.name, address: ev.address }));
+          m.on("click", () => openLocation({ name: ev.name, address: ev.address, lat: ev.lat, lon: ev.lon }));
           markers.push(m);
           const li = document.createElement("li");
           li.innerHTML = `<span class="dot" style="background:${COLORS[ev.category]}"></span><b>${esc(ev.name)}</b><small>${esc(ev.why)}</small>`;
-          li.onclick = () => { map.setView([ev.lat, ev.lon], 16); m.openPopup(); openLocation({ name: ev.name, address: ev.address }); };
+          li.onclick = () => { map.setView([ev.lat, ev.lon], 16); m.openPopup(); openLocation({ name: ev.name, address: ev.address, lat: ev.lat, lon: ev.lon }); };
           $("places").appendChild(li);
         }
         if (ev.type === "done") $("mapstatus").textContent = ev.placed ? `${ev.placed} places mapped. Click a marker or a list item.` : ($("mapstatus").textContent || "");
@@ -592,6 +609,20 @@ async function runMap(idea) {
   } catch (err) { $("mapstatus").textContent = "Map error: " + err; }
 }
 
+
+
+/* Stream a markdown answer (step walkthrough / outreach plan) into a box */
+async function streamInto(url, body, box, btn) {
+  btn.disabled = true; box.innerHTML = '<span class="meta">Working on it...</span>'; let md = "";
+  try {
+    await streamNdjson(url, body, (ev) => {
+      if (ev.type === "status") box.innerHTML = `<span class="meta">${esc(ev.message)}</span>`;
+      if (ev.type === "text") { md += ev.delta; box.innerHTML = marked.parse(md); }
+      if (ev.type === "error") box.innerHTML = `<span class="meta">${esc(ev.message)}</span>`;
+    });
+  } catch (err) { box.innerHTML = `<span class="meta">${esc(String(err))}</span>`; }
+  btn.disabled = false;
+}
 
 /* Build the plan */
 $("f").onsubmit = async (e) => {
@@ -630,7 +661,7 @@ $("f").onsubmit = async (e) => {
 function addMsg(role, html) {
   const d = document.createElement("div");
   d.className = "msg " + role;
-  d.innerHTML = (role === "bot" ? '<div class="who">✦ Copilot</div>' : "") + `<div class="body">${html}</div>`;
+  d.innerHTML = (role === "bot" ? '<div class="who">🤖 Copilot</div>' : "") + `<div class="body">${html}</div>`;
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
   return d.querySelector(".body");
 }
