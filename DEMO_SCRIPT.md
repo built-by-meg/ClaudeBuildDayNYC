@@ -2,14 +2,14 @@
 
 _Claude Build Day NYC · Dec 12, 2026_
 
-About 285 spoken words, which is roughly 2:00 at 150 words per minute. The map, accounts and copilot are pitched as what's coming next, since they aren't in the app yet. Stage directions are in italics. Everything else is spoken.
+About 290 spoken words, which is roughly 2:00 at 150 words per minute, all shown live. Stage directions are in italics. Everything else is spoken.
 
 | Beat | Time | What it does |
 | --- | --- | --- |
 | Problem | 0:00 to 0:35 | Record business starts, high early failure, and what a founder has to figure out: structure, location, EIN, needs that differ by business type |
 | Goal and Tavily | 0:35 to 0:50 | A cited plan for your specific business, built from live sources |
 | Walkthrough | 0:50 to 1:25 | Getting-started checklist for a food truck, boutique contrast, regulations path |
-| What's next | 1:25 to 1:45 | Map for location and competitors, saved plans in an account, a copilot to iterate |
+| Map, saved plan, copilot | 1:25 to 1:45 | Live: map for location and competitors, save the plan to an account, chat with the copilot |
 | Local impact | 1:45 to 2:00 | Who it helps and why it matters for neighborhoods |
 
 **Setup:** open `localhost:8000/?demo=1` before you start, zoom the browser to about 110%, and run the food truck query on both the getting-started and regulations paths once so you know what each shows. If your demo data uses a different business, swap it in; the food truck versus boutique contrast still works as a spoken line.
@@ -44,11 +44,19 @@ Getting off the ground is a maze. **LLC or sole proprietor?** **Where** can you 
 
 *Open the regulations path for the same business.*
 
-### 4. What's next (1:25 to 1:45)
+### 4. Map, saved plan and copilot (1:25 to 1:45)
 
-*On screen: a roadmap slide or mockups. If any of these is working by demo time, show it live instead and change "we're adding" to "you can".*
+*Open the map view.*
 
-"Next, we're adding a **map** to help you pick a location and see competitors nearby, **accounts** so you can save your plan and track open items, and a **copilot** you can keep talking to as your plan changes."
+"The **map** helps me pick a location, and shows me the competitors already nearby."
+
+*Click Save plan (sign in first if needed), then check off one item.*
+
+"I **save the plan to my account**, so every open item stays tracked."
+
+*Open the copilot and type a follow-up, for example "What changes if I also want to sell in Manhattan?"*
+
+"And the **copilot** lets me keep iterating on my plan as my business changes."
 
 ### 5. Local impact (1:45 to 2:00)
 
