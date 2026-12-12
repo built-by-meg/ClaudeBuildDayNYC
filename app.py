@@ -6,6 +6,7 @@ NYC/NYS sources and the local market -> Claude writes a cited, step-by-step laun
 
 import asyncio
 import json
+import time
 import os
 from typing import AsyncIterator
 
@@ -18,6 +19,9 @@ from pydantic import BaseModel
 from tavily import TavilyClient
 
 load_dotenv()
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 MODEL = os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
 
@@ -39,7 +43,7 @@ tavily = TavilyClient(api_key=os.environ.get("TAVILY_API_KEY", ""))
 claude = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
 
 app = FastAPI(title="NYC Business Launchpad")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 class PlanRequest(BaseModel):
@@ -106,9 +110,16 @@ async def plan_stream(idea: str) -> AsyncIterator[str]:
         (f"NYC Small Business Services free help starting a business {idea}", True),
         (f"{idea} neighborhood competitors market 2026", False),
     ]
-    results_lists = await asyncio.gather(
-        *[asyncio.to_thread(_search, q, official) for q, official in queries]
-    )
+    async def timed_search(q, official):
+        t0 = time.perf_counter()
+        res = await asyncio.to_thread(_search, q, official)
+        return res, int((time.perf_counter() - t0) * 1000)
+
+    timed = await asyncio.gather(*[timed_search(q, official) for q, official in queries])
+    results_lists = [r for r, _ in timed]
+    for (q, official), (res, ms) in zip(queries, timed):
+        yield _event("trace", tool="Tavily Search", detail=q,
+                     filter="official domains" if official else "open web", count=len(res), ms=ms)
 
     # De-duplicate sources, keep order.
     sources: list[dict] = []
@@ -124,7 +135,11 @@ async def plan_stream(idea: str) -> AsyncIterator[str]:
     yield _event("status", message=f"Found {len(sources)} sources. Reading the top official pages with Tavily Extract...")
 
     official = [s["url"] for s in sources if any(d in s["url"] for d in OFFICIAL_DOMAINS)][:4]
+    t0 = time.perf_counter()
     extracted = await asyncio.to_thread(_extract, official)
+    yield _event("trace", tool="Tavily Extract", detail=f"{len(official)} official pages",
+                 filter="full page text", count=sum(1 for v in extracted.values() if v),
+                 ms=int((time.perf_counter() - t0) * 1000))
     for s in sources:
         if s["url"] in extracted and extracted[s["url"]]:
             s["content"] = extracted[s["url"]][:6000]
@@ -134,13 +149,28 @@ async def plan_stream(idea: str) -> AsyncIterator[str]:
         sources=[{"n": i + 1, "title": s["title"], "url": s["url"]} for i, s in enumerate(sources)],
     )
     yield _event("status", message="Claude is writing your launch plan...")
+    yield _event("trace", tool="Claude", detail=f"{MODEL} writing cited plan", filter="streaming", count=None, ms=None)
 
     research = "\n\n".join(
         f"[{i + 1}] {s['title']}\nURL: {s['url']}\n{s['content']}" for i, s in enumerate(sources)
     )
     user_msg = f"Founder's idea: {idea}\n\n<research>\n{research}\n</research>"
 
-    # Stream Claude's answer token by token. The sync stream runs in a thread so we don't block the loop.
+    async for ev in _claude_stream(SYSTEM_PROMPT, [{"role": "user", "content": user_msg}]):
+        yield ev
+    yield _event("done")
+
+
+@app.post("/api/plan")
+async def plan(req: PlanRequest):
+    return StreamingResponse(plan_stream(req.idea.strip()[:300]), media_type="application/x-ndjson")
+
+
+async def _claude_stream(system: str, messages: list[dict]) -> AsyncIterator[str]:
+    """Stream Claude's answer token by token as NDJSON `text` events.
+
+    The SDK stream is synchronous, so it runs in a worker thread and hands chunks back through a queue.
+    """
     queue: asyncio.Queue = asyncio.Queue()
     loop = asyncio.get_running_loop()
 
@@ -150,8 +180,8 @@ async def plan_stream(idea: str) -> AsyncIterator[str]:
                 model=MODEL,
                 max_tokens=16000,
                 output_config={"effort": "low"},  # fast enough for a live demo
-                system=SYSTEM_PROMPT,
-                messages=[{"role": "user", "content": user_msg}],
+                system=system,
+                messages=messages,
             ) as stream:
                 for text in stream.text_stream:
                     loop.call_soon_threadsafe(queue.put_nowait, ("text", text))
@@ -172,14 +202,70 @@ async def plan_stream(idea: str) -> AsyncIterator[str]:
             yield _event("text", delta=payload)
         else:
             yield _event("error", message=payload)
+
+
+CHAT_PROMPT = """You are NYC Business Launchpad's advisor. The founder already has a launch plan (below) built from
+numbered sources. Answer their follow-up question clearly and briefly (short paragraphs or bullets, under ~200 words
+unless they ask for detail). Ground every factual claim in the numbered sources and cite like [3]. New sources found
+just now for this question are included too. If the sources don't cover it, say so and point to the right agency
+or NYC Business Solutions (call 311). Don't invent fees or timelines."""
+
+
+class ChatTurn(BaseModel):
+    role: str  # "user" | "assistant"
+    content: str
+
+
+class ChatRequest(BaseModel):
+    idea: str
+    plan: str
+    sources: list[dict]  # [{n, title, url}]
+    history: list[ChatTurn] = []
+    question: str
+
+
+async def chat_stream(req: ChatRequest) -> AsyncIterator[str]:
+    question = req.question.strip()[:500]
+    yield _event("status", message="Checking fresh official sources with Tavily...")
+    t0 = time.perf_counter()
+    results = await asyncio.to_thread(_search, f"{question} {req.idea} New York City", True, 4)
+    yield _event("trace", tool="Tavily Search", detail=question, filter="official domains",
+                 count=len(results), ms=int((time.perf_counter() - t0) * 1000))
+    yield _event("trace", tool="Claude", detail=f"{MODEL} answering with citations", filter="streaming", count=None, ms=None)
+
+    known = {s.get("url") for s in req.sources}
+    new_sources = []
+    for r in results:
+        if r["url"] in known:
+            continue
+        known.add(r["url"])
+        new_sources.append({"n": len(req.sources) + len(new_sources) + 1, "title": r.get("title", r["url"]),
+                            "url": r["url"], "content": r.get("content", "")})
+    if new_sources:
+        yield _event("sources", sources=[{k: s[k] for k in ("n", "title", "url")} for s in new_sources])
+
+    src_list = "\n".join(f"[{s['n']}] {s['title']} - {s['url']}" for s in req.sources)
+    fresh = "\n\n".join(f"[{s['n']}] {s['title']}\nURL: {s['url']}\n{s['content']}" for s in new_sources) or "(none)"
+    plan_text = req.plan[:20000] or "(no plan generated yet; answer generally for NYC)"
+    context = (f"Founder's idea: {req.idea}\n\n<plan>\n{plan_text}\n</plan>\n\n"
+               f"<plan_sources>\n{src_list}\n</plan_sources>\n\n<fresh_sources>\n{fresh}\n</fresh_sources>")
+    messages = [{"role": "user", "content": context}, {"role": "assistant", "content": "Got it. What's your question?"}]
+    for t in req.history[-8:]:
+        if t.role in ("user", "assistant") and t.content.strip():
+            messages.append({"role": t.role, "content": t.content[:4000]})
+    messages.append({"role": "user", "content": question})
+
+    yield _event("status", message="")
+    async for ev in _claude_stream(CHAT_PROMPT, messages):
+        yield ev
     yield _event("done")
 
 
-@app.post("/api/plan")
-async def plan(req: PlanRequest):
-    return StreamingResponse(plan_stream(req.idea.strip()[:300]), media_type="application/x-ndjson")
+@app.post("/api/chat")
+async def chat(req: ChatRequest):
+    return StreamingResponse(chat_stream(req), media_type="application/x-ndjson")
 
 
 @app.get("/")
 async def index():
-    return FileResponse("static/index.html")
+    return FileResponse(os.path.join(STATIC_DIR, "index.html"))
