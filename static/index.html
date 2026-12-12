@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NYC Business Launchpad</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='70' font-size='60' text-anchor='middle'%3E🚀%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f172a'/%3E%3Ctext x='50' y='70' font-size='60' fill='%23fbbf24' font-family='Arial' font-weight='bold' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -20,7 +20,7 @@
   * { box-sizing:border-box; }
   html, body { margin:0; height:100%; }
   body { font-family:Inter, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink);
-         background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.06) 1px, transparent 0); background-size:22px 22px; }
+ }
   a { color:var(--blue); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); }
 
@@ -197,6 +197,43 @@
   .walk:not(:empty) { padding:10px 12px; border-radius:10px; background:#f8fafc; border:1px solid var(--line); }
   .walk h2 { font-size:15px !important; margin:10px 0 4px !important; border:0 !important; padding:0 !important; }
   #plan ol.check > li.done .txt .walk { text-decoration:none; }
+  /* Cross-browser: grid children must be allowed to shrink so the workspace scrolls (Firefox) */
+  .app > * { min-height:0; min-width:0; }
+  .work { height:100vh; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .copilot { min-height:0; }
+  #msgs { min-height:0; }
+  .fab { display:none; }
+  @media (max-width: 1000px) {
+    .app { display:block; height:auto; }
+    .work { height:auto; overflow:visible; }
+    .copilot { position:fixed; left:0; right:0; bottom:0; height:78vh; z-index:40; border-left:0; border-top:1px solid #1e293b;
+               border-radius:16px 16px 0 0; transform:translateY(100%); transition:transform .25s ease; }
+    .copilot.open { transform:translateY(0); }
+    .fab { display:block; position:fixed; right:16px; bottom:16px; z-index:41; padding:14px 20px; border-radius:999px; border:0;
+           background:#0f172a; color:#fff; font:600 15px Inter, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.25); cursor:pointer; }
+    .cp-close { display:inline-block !important; }
+    form.big { flex-direction:column; } form.big .btn { padding:14px; }
+    .acct { position:static; margin-bottom:12px; flex-wrap:wrap; }
+    #plan { padding:20px 18px; }
+    .steps.on { flex-direction:column; }
+    #srclist, #trace { grid-template-columns:1fr; }
+  }
+  .cp-close { display:none; margin-left:8px; background:transparent; border:1px solid #334155; color:#cbd5e1; border-radius:8px; padding:4px 10px; cursor:pointer; font-family:inherit; }
+  /* Copilot is a slide-out panel on every screen size: hidden until opened */
+  .app { grid-template-columns: 1fr !important; }
+  .copilot { position:fixed; top:0; right:0; bottom:0; width:min(var(--chat-w), 100vw); height:100vh; z-index:40;
+             transform:translateX(100%); transition:transform .25s ease; box-shadow:-12px 0 40px rgba(2,6,23,.25); }
+  .copilot.open { transform:translateX(0); }
+  .fab { display:block !important; position:fixed; right:20px; bottom:20px; z-index:39; padding:13px 20px; border-radius:999px; border:0;
+         background:#0f172a; color:#fff; font:600 14px Inter, sans-serif; box-shadow:0 8px 24px rgba(0,0,0,.2); cursor:pointer; }
+  .fab:hover { background:#1e293b; }
+  .fab.hide { display:none !important; }
+  .cp-close { display:inline-block !important; }
+  .skybg { right:0 !important; }
+  @media (max-width: 1000px) {
+    .copilot { top:auto; width:100vw; height:78vh; transform:translateY(100%); border-radius:16px 16px 0 0; box-shadow:0 -12px 40px rgba(2,6,23,.25); }
+    .copilot.open { transform:translateY(0); }
+  }
   footer { color:var(--muted); font-size:12px; margin-top:28px; }
 
   /* ===== Copilot sidebar ===== */
@@ -207,7 +244,7 @@
   .cp-sub { font-size:12px; color:#94a3b8; margin-top:6px; line-height:1.45; }
   .ctx { margin-top:10px; font-size:11.5px; padding:6px 10px; border-radius:8px; background:#111c36; border:1px solid #1e2a4a; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ctx b { color:#fde68a; }
-  #msgs { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 150' preserveAspectRatio='none'%3E%3Cg fill='%231e293b'%3E%3Crect x='0' y='80' width='70' height='70'/%3E%3Crect x='70' y='60' width='50' height='90'/%3E%3Crect x='125' y='90' width='60' height='60'/%3E%3Crect x='190' y='50' width='45' height='100'/%3E%3Crect x='240' y='75' width='70' height='75'/%3E%3Crect x='315' y='40' width='40' height='110'/%3E%3Crect x='370' y='45' width='60' height='105'/%3E%3Crect x='383' y='25' width='34' height='125'/%3E%3Crect x='393' y='8' width='14' height='142'/%3E%3Crect x='398' y='0' width='4' height='150'/%3E%3Crect x='440' y='70' width='80' height='80'/%3E%3Crect x='525' y='55' width='50' height='95'/%3E%3Crect x='580' y='85' width='70' height='65'/%3E%3Crect x='660' y='50' width='50' height='100'/%3E%3Crect x='683' y='0' width='4' height='150'/%3E%3Crect x='720' y='72' width='60' height='78'/%3E%3Crect x='785' y='58' width='45' height='92'/%3E%3Crect x='835' y='88' width='80' height='62'/%3E%3Crect x='963' y='0' width='4' height='150'/%3E%3Crect x='1010' y='70' width='60' height='80'/%3E%3Crect x='1075' y='50' width='45' height='100'/%3E%3Crect x='1125' y='82' width='75' height='68'/%3E%3Crect x='1205' y='60' width='50' height='90'/%3E%3Crect x='1260' y='92' width='70' height='58'/%3E%3Crect x='1335' y='68' width='55' height='82'/%3E%3Crect x='1390' y='85' width='50' height='65'/%3E%3Cpolygon points='660,50 685,10 710,50'/%3E%3Cpolygon points='930,150 940,30 990,30 1000,150'/%3E%3C/g%3E%3C/svg%3E") bottom/100% 90px no-repeat; flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  #msgs { flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
   .msg { max-width:92%; padding:10px 13px; border-radius:12px; line-height:1.55; font-size:14px; }
   .msg p { margin:0 0 8px; } .msg p:last-child { margin:0; }
   .msg.user { align-self:flex-end; background:#fbbf24; color:#111; border-bottom-right-radius:4px; font-weight:500; }
@@ -245,11 +282,10 @@
 <div class="app">
   <!-- ================= Workspace ================= -->
   <div class="work">
-    <div class="skybg"></div>
     <header class="hero">
       <div class="acct" id="acct"></div>
       <div class="in">
-        <h1><span>🚀</span> NYC Business Launchpad</h1>
+        <h1>NYC Business Launchpad</h1>
         <p>From idea to open doors in NYC with a step-by-step plan built for your business.</p>
       </div>
     </header>
@@ -260,33 +296,33 @@
           <input id="idea" placeholder="Describe your business, e.g. open a bakery in Astoria, Queens" autocomplete="off" autofocus />
           <button class="btn" id="go">Build my plan →</button>
         </form>
-        <div class="pick" id="biz"><label>🏪 Business</label>
-          <span class="tag">🥐 bakery</span><span class="tag">☕ coffee shop</span><span class="tag">🍜 restaurant</span><span class="tag">🚚 food truck</span><span class="tag">💅 nail salon</span><span class="tag">💈 barbershop</span><span class="tag">🛒 bodega</span><span class="tag">🐶 pet grooming</span><span class="tag">🏋️ fitness studio</span><span class="tag">🛍️ retail boutique</span>
+        <div class="pick" id="biz"><label>Business</label>
+          <span class="tag">bakery</span><span class="tag">coffee shop</span><span class="tag">restaurant</span><span class="tag">food truck</span><span class="tag">nail salon</span><span class="tag">barbershop</span><span class="tag">bodega</span><span class="tag">pet grooming</span><span class="tag">fitness studio</span><span class="tag">retail boutique</span>
         </div>
-        <div class="pick" id="boro"><label>📍 Borough</label>
-          <span class="tag">🏙️ Manhattan</span><span class="tag">🌉 Brooklyn</span><span class="tag">✈️ Queens</span><span class="tag">⚾ The Bronx</span><span class="tag">⛴️ Staten Island</span>
+        <div class="pick" id="boro"><label>Borough</label>
+          <span class="tag">Manhattan</span><span class="tag">Brooklyn</span><span class="tag">Queens</span><span class="tag">The Bronx</span><span class="tag">Staten Island</span>
         </div>
-        <div class="agencies">🏛️ Covers: <span>SBS</span><span>DOHMH</span><span>DCWP</span><span>DOB</span><span>FDNY</span><span>NYS Tax</span><span>NYS SLA</span><span>IRS</span></div>
+        <div class="agencies">Covers: <span>SBS</span><span>DOHMH</span><span>DCWP</span><span>DOB</span><span>FDNY</span><span>NYS Tax</span><span>NYS SLA</span><span>IRS</span></div>
         <div class="steps" id="steps">
           <div class="step"><span class="ic"></span>Searching official sources</div>
           <div class="step"><span class="ic"></span>Reading agency pages</div>
           <div class="step"><span class="ic"></span>Writing your plan</div>
         </div>
         <div id="status"></div>
-        <div class="savebar" id="savebar">💾 Your progress is saved in this browser. <a id="sbin">Sign in</a> to keep your plans, checklist and chats under your name.</div>
+        <div class="savebar" id="savebar">Your progress is saved in this browser. <a id="sbin">Sign in</a> to keep your plans, checklist and chats under your name.</div>
       </section>
 
       <section class="how" id="how">
-        <div class="card"><span class="k">1</span><b>✍️ Describe your business</b><p>Type a sentence, or tap a business type and a borough. Add details like "with outdoor seating" or "selling beer".</p></div>
-        <div class="card"><span class="k">2</span><b>📋 Get a cited launch plan</b><p>Tavily reads live pages from nyc.gov, ny.gov and other official sites. AI turns them into ordered steps with agencies, fees, inspections and a timeline.</p></div>
-        <div class="card"><span class="k">3</span><b>🤖 Ask the Copilot →</b><p>Use the panel on the right: "What do I do first?", "Do I need a sign permit?" Every answer checks fresh sources and links them.</p></div>
+        <div class="card"><span class="k">1</span><b>Describe your business</b><p>Type a sentence, or tap a business type and a borough. Add details like "with outdoor seating" or "selling beer".</p></div>
+        <div class="card"><span class="k">2</span><b>Get a cited launch plan</b><p>Tavily reads live pages from nyc.gov, ny.gov and other official sites. AI turns them into ordered steps with agencies, fees, inspections and a timeline.</p></div>
+        <div class="card"><span class="k">3</span><b>Ask the Copilot →</b><p>Click Ask Copilot at the bottom right: "What do I do first?", "Do I need a sign permit?" Every answer checks fresh sources and links them.</p></div>
       </section>
 
       <section class="results" id="results">
         <div class="stats" id="stats"></div>
-        <div class="card pipe"><h3>⚙️ Live pipeline <span class="live idle" id="live">idle</span><span class="hint">Every real API call · elapsed <b id="timer">0.0s</b></span></h3><div id="trace"></div></div>
+        <div class="card pipe"><h3>Live pipeline <span class="live idle" id="live">idle</span><span class="hint">Every real API call · elapsed <b id="timer">0.0s</b></span></h3><div id="trace"></div></div>
         <section class="card" id="mapcard">
-          <h2>🗺️ Local market &amp; customer map</h2>
+          <h2>Local market &amp; customer map</h2>
           <div id="mapstatus"></div>
           <div id="mapsummary"></div>
           <div class="legend"><span class="dot" style="background:#d93025"></span>Competitors
@@ -295,15 +331,15 @@
           <div id="mapbody"><div id="map"></div><ul id="places"></ul></div>
           <div id="locpanel">
             <h3 id="locname"></h3><div class="addr" id="locaddr"></div>
-            <button class="btn" id="findspace">🏬 Find space to rent near here</button>
+            <button class="btn" id="findspace">Find space to rent near here</button>
             <div id="spacestatus" class="legend"></div>
             <div id="spacesummary"></div>
             <div id="listings"></div>
           </div>
         </section>
-        <div class="card track" id="track"><div class="row">✅ Your progress <div class="bar"><i id="bar"></i></div><span id="prog">0 of 0 steps</span></div></div>
+        <div class="card track" id="track"><div class="row">Your progress <div class="bar"><i id="bar"></i></div><span id="prog">0 of 0 steps</span></div></div>
         <div class="card" id="plan"></div>
-        <div class="card" id="sources"><h3>📚 Live sources <span style="font-weight:500;color:var(--muted);font-size:12px">found by Tavily just now. Click a number in the plan to open one.</span></h3><div id="srclist"></div></div>
+        <div class="card" id="sources"><h3>Live sources <span style="font-weight:500;color:var(--muted);font-size:12px">found by Tavily just now. Click a number in the plan to open one.</span></h3><div id="srclist"></div></div>
       </section>
 
       <footer>Guidance, not legal advice. Always confirm requirements, fees and timelines with the agency. Built at Build Day NYC.</footer>
@@ -311,9 +347,10 @@
   </div>
 
   <!-- ================= Copilot sidebar ================= -->
-  <aside class="copilot">
+  <button class="fab" id="fab" type="button">Ask Copilot</button>
+  <aside class="copilot" id="copilot">
     <div class="cp-head">
-      <div class="cp-title"><span class="cp-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="#111"/><circle cx="15" cy="14" r="1.2" fill="#111"/><path d="M2 13v3M22 13v3"/></svg></span> Launchpad Copilot <span class="live idle" id="cplive" style="margin-left:auto">ready</span></div>
+      <div class="cp-title"><span class="cp-logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><circle cx="9" cy="14" r="1.2" fill="#111"/><circle cx="15" cy="14" r="1.2" fill="#111"/><path d="M2 13v3M22 13v3"/></svg></span> Launchpad Copilot <span class="live idle" id="cplive" style="margin-left:auto">ready</span><button class="cp-close" id="cpclose" type="button">Close</button></div>
       <div class="cp-sub">Ask me anything: your plan, permits, costs, marketing, hiring, funding. I search the web live with Tavily and cite my sources.</div>
       <div class="ctx" id="ctx">Context: <b>no plan yet</b>. Build one on the left, or just ask.</div>
     </div>
@@ -337,14 +374,14 @@
 </div>
 
 <div class="modal" id="mLogin"><div class="card box">
-  <h3>👋 Sign in to save your progress</h3>
+  <h3>Sign in to save your progress</h3>
   <p>Keep your plans, checklist ticks and copilot chats, and pick up where you left off.</p>
   <form id="lf"><input id="lname" placeholder="Your name" autocomplete="name" required />
   <input id="lemail" type="email" placeholder="Email" autocomplete="email" required />
   <div class="act"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Continue →</button></div></form>
 </div></div>
 <div class="modal" id="mPlans"><div class="card box">
-  <h3>📁 My plans</h3><p>Click a plan to reopen it with your progress and chat.</p>
+  <h3>My plans</h3><p>Click a plan to reopen it with your progress and chat.</p>
   <div class="plans" id="planlist"></div>
   <div class="act"><button type="button" class="btn ghost" data-close>Close</button></div>
 </div></div>
@@ -356,8 +393,8 @@ let idea = "", planMd = "", srcs = [], history = [];
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
 const isGov = (u) => host(u).endsWith(".gov");
-const ICONS = [[/snapshot/i,"📌"],[/checklist/i,"✅"],[/inspection|compliance/i,"🔍"],[/market/i,"📍"],[/help/i,"🤝"],[/timeline|fee/i,"🗓️"]];
-const iconize = (html) => html.replace(/<h2>(.*?)<\/h2>/g, (m, t) => { const ic = (ICONS.find(([r]) => r.test(t)) || [0, "▸"])[1]; return `<h2>${ic} ${t}</h2>`; });
+const ICONS = [[/snapshot/i,""],[/checklist/i,""],[/inspection|compliance/i,""],[/market/i,""],[/help/i,""],[/timeline|fee/i,""]];
+const iconize = (html) => html; const _unused = (html) => html.replace(/<h2>(.*?)<\/h2>/g, (m, t) => { const ic = (ICONS.find(([r]) => r.test(t)) || [0, "▸"])[1]; return `<h2>${ic} ${t}</h2>`; });
 const render = (md) => iconize(marked.parse(md.replace(/\[(\d+)\](?!\()/g, (m, n) => {
   const s = srcs.find(x => x.n == n);
   return s ? `<sup><a href="${s.url}" target="_blank" title="${esc(s.title)}">${n}</a></sup>` : m;
@@ -365,7 +402,7 @@ const render = (md) => iconize(marked.parse(md.replace(/\[(\d+)\](?!\()/g, (m, n
 
 function updateStats() {
   const gov = srcs.filter(s => isGov(s.url)).length;
-  $("stats").innerHTML = `<span class="stat b">🔎 ${srcs.length} live sources (Tavily)</span><span class="stat g">✓ ${gov} official .gov</span><span class="stat">🧠 AI-written, source-cited</span><span class="stat">🤖 Ask the Copilot →</span>`;
+  $("stats").innerHTML = `<span class="stat b">${srcs.length} live sources (Tavily)</span><span class="stat g">${gov} official .gov</span><span class="stat">AI-written, source-cited</span><span class="stat">Ask the Copilot →</span>`;
   if (idea) $("ctx").innerHTML = `Context: <b>${esc(idea)}</b> · ${srcs.length} sources`;
 }
 
@@ -375,7 +412,7 @@ function addSources(list, fresh) {
     const d = document.createElement("div");
     d.className = "src" + (fresh ? " new" : "");
     d.innerHTML = `<div class="n">${s.n}</div><div><a href="${s.url}" target="_blank">${esc(s.title)}</a>
-      <div class="host">${isGov(s.url) ? '<span class="gov">✓ official</span> · ' : ""}${esc(host(s.url))}</div></div>`;
+      <div class="host">${isGov(s.url) ? '<span class="gov">official</span> · ' : ""}${esc(host(s.url))}</div></div>`;
     $("srclist").appendChild(d);
   }
   if (list.length && !$("results").classList.contains("on")) $("results").classList.add("on");
@@ -393,12 +430,12 @@ let tStart = 0, tInt = null;
 function startLive() { tStart = performance.now(); $("live").className = "live"; $("live").textContent = "LIVE";
   clearInterval(tInt); tInt = setInterval(() => $("timer").textContent = ((performance.now() - tStart) / 1000).toFixed(1) + "s", 100); }
 function stopLive(ok) { clearInterval(tInt); $("timer").textContent = ((performance.now() - tStart) / 1000).toFixed(1) + "s";
-  $("live").className = "live idle"; $("live").textContent = ok ? "✓ done" : "stopped"; }
+  $("live").className = "live idle"; $("live").textContent = ok ? "done" : "stopped"; }
 function addTrace(ev) {
   const d = document.createElement("div"); d.className = "tr";
   const tav = ev.tool.startsWith("Tavily");
   const meta = [ev.filter, ev.count != null ? `${ev.count} results` : null, ev.ms != null ? `${ev.ms} ms` : null].filter(Boolean).join(" · ");
-  d.innerHTML = `<div class="t ${tav ? "tav" : "cl"}">${tav ? "🔎" : "🧠"} ${esc(ev.tool)}</div><div class="d" title="${esc(ev.detail)}">${esc(ev.detail)}</div><div class="m">${esc(meta)}</div>`;
+  d.innerHTML = `<div class="t ${tav ? "tav" : "cl"}">${tav ? "" : ""} ${esc(ev.tool)}</div><div class="d" title="${esc(ev.detail)}">${esc(ev.detail)}</div><div class="m">${esc(meta)}</div>`;
   $("trace").appendChild(d);
 }
 
@@ -443,7 +480,7 @@ function makeChecklist() {
     li.innerHTML = `<input type="checkbox"><span class="num">${i + 1}</span><span class="txt">${li.innerHTML}</span>`;
     const cb = li.querySelector("input");
     cb.checked = saved.includes(i); li.classList.toggle("done", cb.checked);
-    const wb = document.createElement("button"); wb.className = "btn walkbtn"; wb.textContent = "🧭 Walk me through it";
+    const wb = document.createElement("button"); wb.className = "btn walkbtn"; wb.textContent = "Walk me through it";
     const wo = document.createElement("div"); wo.className = "walk";
     const title = li.querySelector(".txt").textContent.replace(/\s*\d+\s*$/, "").trim();
     const link = [...li.querySelectorAll("a")].map(a => a.href).find(h => /\.gov/.test(h)) || "";
@@ -470,8 +507,8 @@ function persist() { try { localStorage.setItem(ukey(), JSON.stringify(store()))
 function refreshAcct() {
   const u = user(), n = store().plans.length;
   $("acct").innerHTML = u
-    ? `<span class="who">👤 ${esc(u.name)}</span><button id="bplans">📁 My plans (${n})</button><button id="bout">Sign out</button>`
-    : `${n ? `<button id="bplans">📁 My plans (${n})</button>` : ""}<button class="primary" id="bin">Sign in</button>`;
+    ? `<span class="who">${esc(u.name)}</span><button id="bplans">My plans (${n})</button><button id="bout">Sign out</button>`
+    : `${n ? `<button id="bplans">My plans (${n})</button>` : ""}<button class="primary" id="bin">Sign in</button>`;
   $("savebar").classList.toggle("on", !u && n > 0);
   if ($("bin")) $("bin").onclick = () => openM("mLogin");
   if ($("bplans")) $("bplans").onclick = showPlans;
@@ -488,6 +525,9 @@ $("lf").onsubmit = (e) => {
   DATA = null; const d = store();
   if (guest.plans.length) { d.plans = guest.plans.concat(d.plans); persist(); localStorage.removeItem("lp-data:guest"); }  // keep guest work
   $("mLogin").classList.remove("on"); refreshAcct();
+$("fab").onclick = () => { $("copilot").classList.add("open"); $("fab").classList.add("hide"); setTimeout(() => $("q").focus(), 260); };
+$("cpclose").onclick = () => { $("copilot").classList.remove("open"); $("fab").classList.remove("hide"); };
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("copilot").classList.contains("open")) $("cpclose").click(); });
   addMsg("bot", `Welcome, <b>${esc(user().name)}</b>! Your plans, checklist and chats are now saved under your name.`);
 };
 function showPlans() {
@@ -547,12 +587,12 @@ async function findSpace() {
           const t = safeUrl(ev.url) ? `<a href="${esc(safeUrl(ev.url))}" target="_blank" rel="noopener">${esc(ev.title)}</a>` : esc(ev.title);
           d.innerHTML = `<b>${t}</b><small>${[ev.address, ev.price, ev.size].filter(Boolean).map(esc).join(" · ")}</small>${esc(ev.note)}`;
           const ob = document.createElement("button"); ob.className = "btn"; ob.style.cssText = "padding:6px 12px;font-size:13px;margin-top:6px";
-          ob.textContent = "✉️ Draft outreach"; const out = document.createElement("div");
+          ob.textContent = "Draft outreach"; const out = document.createElement("div");
           ob.onclick = () => streamInto("/api/outreach", { idea: $("idea").value.trim(), title: ev.title, address: ev.address || "", price: ev.price || "", size: ev.size || "", url: safeUrl(ev.url) }, out, ob);
           d.appendChild(ob); d.appendChild(out);
           $("listings").appendChild(d);
           if (ev.lat != null && map && layer) L.circleMarker([ev.lat, ev.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#2563eb", fillOpacity: .95 })
-            .addTo(layer).bindPopup(`<b>🏬 ${esc(ev.title)}</b><br>${esc([ev.price, ev.size].filter(Boolean).join(" · "))}`);
+            .addTo(layer).bindPopup(`<b>${esc(ev.title)}</b><br>${esc([ev.price, ev.size].filter(Boolean).join(" · "))}`);
         }
         if (ev.type === "done") $("spacestatus").textContent = ev.listings ? `${ev.listings} listings found. Always confirm price and availability with the listing.` : "No specific listings found. Check the sources linked above.";
       }
@@ -647,7 +687,7 @@ $("f").onsubmit = async (e) => {
       if (ev.type === "error") $("status").textContent = ev.message;
     });
     setStep(3); ok = true; makeChecklist();
-    $("status").textContent = `Plan ready, built from ${srcs.length} live sources. Questions? Ask the Copilot on the right.`;
+    $("status").textContent = `Plan ready, built from ${srcs.length} live sources. Questions? Click Ask Copilot.`;
     cur = { id: Date.now(), idea, planMd, srcs, history, checks: [], total: document.querySelectorAll("#plan ol.check > li").length, ts: Date.now() };
     store().plans.unshift(cur); persist(); refreshAcct();
     addMsg("bot", `Your plan for <b>${esc(idea)}</b> is ready. Ask me anything about it, like what to do first, costs, or a specific permit.`);
@@ -661,11 +701,11 @@ $("f").onsubmit = async (e) => {
 function addMsg(role, html) {
   const d = document.createElement("div");
   d.className = "msg " + role;
-  d.innerHTML = (role === "bot" ? '<div class="who">🤖 Copilot</div>' : "") + `<div class="body">${html}</div>`;
+  d.innerHTML = (role === "bot" ? '<div class="who">Copilot</div>' : "") + `<div class="body">${html}</div>`;
   $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
   return d.querySelector(".body");
 }
-addMsg("bot", "Hi! 👋 I'm your NYC launch copilot. Ask me anything, right now or after you build a plan. I'll search live sources and cite them.");
+addMsg("bot", "Hi! I'm your NYC launch copilot. Ask me anything, right now or after you build a plan. I'll search live sources and cite them.");
 
 document.querySelectorAll("#suggest span").forEach(c => c.onclick = () => { $("q").value = c.textContent; $("cf").requestSubmit(); });
 $("q").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("cf").requestSubmit(); } });
