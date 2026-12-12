@@ -2,59 +2,59 @@
 
 _Claude Build Day NYC · Dec 12, 2026_
 
-About 300 spoken words, which is roughly 2:00 at 150 words per minute. Stage directions are in italics. Everything else is spoken.
+About 285 spoken words, which is roughly 2:00 at 150 words per minute. The map, accounts and copilot are pitched as what's coming next, since they aren't in the app yet. Stage directions are in italics. Everything else is spoken.
 
 | Beat | Time | What it does |
 | --- | --- | --- |
-| Problem | 0:00 to 0:40 | Record business starts, high early failure, and everything a founder has to figure out: structure, location, EIN, permits that differ by business type |
-| Goal | 0:40 to 0:47 | A cited plan for your specific business, in minutes |
-| How Tavily solves it | 0:47 to 1:00 | Live search and extract over scattered, changing sources |
-| Walkthrough | 1:00 to 1:42 | Getting-started plan for a food truck, contrast with a boutique, then the regulations path |
-| Local impact | 1:42 to 2:00 | Who it helps and why it matters for neighborhoods |
+| Problem | 0:00 to 0:35 | Record business starts, high early failure, and what a founder has to figure out: structure, location, EIN, needs that differ by business type |
+| Goal and Tavily | 0:35 to 0:50 | A cited plan for your specific business, built from live sources |
+| Walkthrough | 0:50 to 1:25 | Getting-started checklist for a food truck, boutique contrast, regulations path |
+| What's next | 1:25 to 1:45 | Map for location and competitors, saved plans in an account, a copilot to iterate |
+| Local impact | 1:45 to 2:00 | Who it helps and why it matters for neighborhoods |
 
 **Setup:** open `localhost:8000/?demo=1` before you start, zoom the browser to about 110%, and run the food truck query on both the getting-started and regulations paths once so you know what each shows. If your demo data uses a different business, swap it in; the food truck versus boutique contrast still works as a spoken line.
 
 ## The script
 
-### 1. The problem (0:00 to 0:40)
+### 1. The problem (0:00 to 0:35)
 
 *On screen: title slide or the Launchpad homepage.*
 
 "Last year Americans filed about **5.7 million** applications to start a business, a record. Here in New York City, roughly **31,000** small businesses open every year. But about **one in five** closes within its first year, and **more than half** are gone within five.
 
-Getting off the ground is a maze. Should you be an **LLC or a sole proprietor**? **Where** can you legally open? When do you need an **EIN**? And the answers depend on what you're building. A **food truck** needs a supervisory vending license, a unit permit from a waitlist, and a commissary. A **boutique** needs a storefront zoned for retail and a sales tax certificate. On top of that, the city has over **6,000 rules**, and they keep changing."
+Getting off the ground is a maze. **LLC or sole proprietor?** **Where** can you open? When do you need an **EIN**? And it depends on what you're building. A **food truck** needs a vending license, a permit from a waitlist and a commissary. A **boutique** needs a storefront zoned for retail and a sales tax certificate."
 
-### 2. The goal (0:40 to 0:47)
+### 2. The goal and how Tavily solves it (0:35 to 0:50)
 
-"Our goal: give every new owner a clear, cited plan for *their* business, in minutes instead of weeks."
+"Launchpad gives every new owner a clear, cited plan for *their* business. **Tavily** searches and extracts live sources, like NYC agency sites, NYC Rules and local news, and **Claude** turns them into a plan where every step links to its source."
 
-### 3. How Tavily solves it (0:47 to 1:00)
-
-"**Tavily** makes that possible. It searches and extracts live sources, like NYC agency sites, NYC Rules and local news, and **Claude** turns them into a plan where every step links back to its source."
-
-### 4. How it works (1:00 to 1:42)
+### 3. How it works (0:50 to 1:25)
 
 *On screen: `localhost:8000/?demo=1`, the three-path homepage.*
 
-"Here's how it works. I pick what I need help with: getting started, finding customers, or local regulations. I'll start at the beginning: a food truck in Astoria."
+"I pick what I need help with: getting started, finding customers, or local regulations. Let's start: a food truck in Astoria."
 
 *Click "getting started". Type "food truck in Astoria, Queens" and submit. Results load.*
 
-"Back comes my launch plan, in order: pick a business structure, get an EIN, register for sales tax, then the vending license, permit and commissary, with the agency, fee and source for each step."
+"Back comes a **step-by-step checklist**: business structure, EIN, sales tax, then the vending license, permit and commissary, each with the agency, fee and source."
 
-*Scroll through the steps; click one citation so the official page opens.*
+*Scroll the checklist; click one citation so the official page opens.*
 
-"If I asked about a boutique, I'd get a totally different plan."
+"A boutique would get a completely different checklist. And the **regulations** path shows what changed in the last 12 months, with deadlines coming up."
 
-*Go back and open the regulations path for the same business.*
+*Open the regulations path for the same business.*
 
-"And because rules change, the regulations path shows what changed in the last 12 months for my business, with upcoming deadlines."
+### 4. What's next (1:25 to 1:45)
 
-### 5. Local impact (1:42 to 2:00)
+*On screen: a roadmap slide or mockups. If any of these is working by demo time, show it live instead and change "we're adding" to "you can".*
 
-*On screen: back to the plan, or a closing slide.*
+"Next, we're adding a **map** to help you pick a location and see competitors nearby, **accounts** so you can save your plan and track open items, and a **copilot** you can keep talking to as your plan changes."
 
-"For tens of thousands of New Yorkers starting out each year, especially first-time and immigrant owners, that's the difference between guessing and getting open. Launchpad helps more neighborhood businesses make it past year one."
+### 5. Local impact (1:45 to 2:00)
+
+*On screen: back to the checklist, or a closing slide.*
+
+"For the tens of thousands of New Yorkers starting out each year, especially first-time and immigrant owners, that's the difference between guessing and getting open. Launchpad helps more neighborhood businesses make it past year one."
 
 ## Stats and sources
 
