@@ -7,7 +7,7 @@ About 270 spoken words, which leaves time for clicks inside 2:00. Everything is 
 | Beat | Time | What it does |
 | --- | --- | --- |
 | Problem | 0:00 to 0:35 | Record business starts, high early failure, and what a founder has to figure out: structure, location, EIN, needs that differ by business type |
-| Goal and Tavily | 0:35 to 0:50 | The three "How it works" steps: describe your business, get a cited launch plan, ask the Copilot |
+| Goal and Tavily | 0:35 to 0:50 | Describe your business, get a cited step-by-step launch plan, built from live official sources |
 | Walkthrough | 0:50 to 1:45 | Food truck in Astoria: Live pipeline, Launch checklist, "Walk me through it", citations and progress, map, Copilot |
 | Local impact | 1:45 to 2:00 | Who it helps and why it matters for neighborhoods |
 
@@ -27,7 +27,7 @@ Getting off the ground is a maze. **LLC or sole proprietor?** **Where** can you 
 
 *On screen: the homepage, scrolled to the "How it works" cards.*
 
-"NYC Business Launchpad takes you from idea to open doors in three steps: **describe your business**, **get a cited launch plan**, and **ask the Copilot**. **Tavily** reads live nyc.gov and ny.gov pages, and **Claude** turns them into ordered steps, each linked to its source."
+"NYC Business Launchpad takes you from idea to open doors. You **describe your business**, and you get a **step-by-step launch plan** built for it. **Tavily** reads live nyc.gov and ny.gov pages, and **Claude** turns them into ordered steps, each linked to its source."
 
 ### 3. How it works: a food truck in Astoria (0:50 to 1:45)
 
